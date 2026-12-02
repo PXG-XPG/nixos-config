@@ -1,0 +1,9 @@
+{ ... }:
+{
+  imports = [
+    ./basic
+    ./wayland
+
+    ./kde
+  ];
+}
