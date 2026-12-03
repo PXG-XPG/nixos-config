@@ -44,10 +44,25 @@ return function(wezterm, config)
 	}
 
 	-- Mouse bindings
+	--
+	-- A user defined mouse_bindings list replaces the built-in one, but the
+	-- built-in entries are still used for the events that are not listed
+	-- here.  That is why the "left button up" event has to be overridden
+	-- explicitly: the default action for it copies the selection (or opens
+	-- the link under the cursor) as soon as the drag ends.
 	config.mouse_bindings = {
-		-- copy the selection
+		-- Ending a drag selection must not copy anything, the selection stays
+		-- active (and highlighted) until it is copied or replaced.
 		{
 			event = { Up = { streak = 1, button = "Left" } },
+			mods = "NONE",
+			action = act.Nop,
+		},
+
+		-- Copy the current selection to the clipboard and the primary
+		-- selection with the right mouse button.
+		{
+			event = { Down = { streak = 1, button = "Right" } },
 			mods = "NONE",
 			action = act.CompleteSelection("ClipboardAndPrimarySelection"),
 		},
