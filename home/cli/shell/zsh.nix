@@ -103,6 +103,25 @@
       bindkey '^[OF' end-of-line
       bindkey '^[[1~' beginning-of-line
       bindkey '^[[4~' end-of-line
+
+      # Highlighting of the freshly pasted text.
+      #
+      # zsh marks the text that was just pasted with the "paste" context of
+      # zle_highlight.  The default ("paste:standout") is reverse video, which
+      # the terminal renders as a solid background colour; because
+      # fast-syntax-highlighting additionally paints the pasted word red, the
+      # result is a red block of text instead of red text.
+      #
+      # "paste:fg=red" highlights the pasted text with a red foreground colour
+      # and leaves the background alone.  The remaining contexts are listed
+      # explicitly to keep the zsh defaults for them.
+      zle_highlight=(
+        region:standout
+        special:standout
+        suffix:bold
+        isearch:underline
+        paste:fg=red
+      )
     '';
   };
 }
