@@ -45,6 +45,68 @@ return function(wezterm, config)
 		{ key = "F11", action = act.ToggleFullScreen },
 	}
 
+	-- Copy mode key table
+	--
+	-- The copy mode overlay stores its selection in the terminal selection,
+	-- which wezterm renders with the selection background colour.  The
+	-- built-in bindings never drop that selection, so the highlighted block
+	-- would stay on the screen after the copy mode has been left.
+	--
+	-- Start from the built-in key table instead of spelling out all of its
+	-- entries, and only replace the bindings that copy the selection or that
+	-- leave the copy mode.
+	if wezterm.gui then
+		local copy_mode = wezterm.gui.default_key_tables().copy_mode
+
+		-- The key codes are reported as e.g. "mapped:y".  The escape key is
+		-- reported as the escape character.
+		local function key_name(entry)
+			return (tostring(entry.key):gsub("^mapped:", ""):gsub("^phys:", ""))
+		end
+
+		local patched = 0
+		for _, entry in ipairs(copy_mode) do
+			local key = key_name(entry)
+			local mods = entry.mods
+			local is_escape = key == "Escape" or key == "\27"
+
+			if key == "y" and mods == "NONE" then
+				-- Copy the selection, drop it, and leave the copy mode.
+				entry.action = act.Multiple({
+					utils.copy_and_clear(act.CompleteSelection("ClipboardAndPrimarySelection")),
+					act.ScrollToBottom,
+					act.CopyMode("Close"),
+				})
+				patched = patched + 1
+			elseif
+				(is_escape and mods == "NONE")
+				or (key == "q" and mods == "NONE")
+				or (key == "c" and mods == "CTRL")
+				or (key == "g" and mods == "CTRL")
+			then
+				-- Leaving the copy mode without copying: drop the selection
+				-- that the overlay left behind.
+				entry.action = act.Multiple({
+					act.ClearSelection,
+					act.ScrollToBottom,
+					act.CopyMode("Close"),
+				})
+				patched = patched + 1
+			end
+		end
+
+		if patched ~= 5 then
+			wezterm.log_error(
+				string.format(
+					"binds.lua: expected to adjust 5 copy_mode bindings, adjusted %d; wezterm may have changed its built-in copy_mode key table",
+					patched
+				)
+			)
+		end
+
+		config.key_tables = { copy_mode = copy_mode }
+	end
+
 	-- Mouse bindings
 	--
 	-- A user defined mouse_bindings list replaces the built-in one, but the
