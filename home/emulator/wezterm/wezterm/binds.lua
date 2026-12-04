@@ -1,3 +1,5 @@
+local utils = require("utils")
+
 return function(wezterm, config)
 	config.disable_default_key_bindings = true
 
@@ -6,7 +8,7 @@ return function(wezterm, config)
 	-- Key bindings
 	config.keys = {
 		-- Copy and paste
-		{ key = "w", mods = "ALT", action = act.CopyTo("Clipboard") },
+		{ key = "w", mods = "ALT", action = utils.copy_and_clear(act.CompleteSelection("Clipboard")) },
 		{ key = "y", mods = "CTRL", action = act.PasteFrom("Clipboard") },
 
 		-- Tab
@@ -66,10 +68,7 @@ return function(wezterm, config)
 		{
 			event = { Down = { streak = 1, button = "Right" } },
 			mods = "NONE",
-			action = act.Multiple({
-				act.CompleteSelection("ClipboardAndPrimarySelection"),
-				act.ClearSelection,
-			}),
+			action = utils.copy_and_clear(act.CompleteSelection("ClipboardAndPrimarySelection")),
 		},
 
 		-- Open HyperLink
