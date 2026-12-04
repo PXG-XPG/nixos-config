@@ -60,11 +60,16 @@ return function(wezterm, config)
 		},
 
 		-- Copy the current selection to the clipboard and the primary
-		-- selection with the right mouse button.
+		-- selection with the right mouse button.  The selection is dropped
+		-- right afterwards, so that the highlighted background disappears
+		-- once the text has been copied.
 		{
 			event = { Down = { streak = 1, button = "Right" } },
 			mods = "NONE",
-			action = act.CompleteSelection("ClipboardAndPrimarySelection"),
+			action = act.Multiple({
+				act.CompleteSelection("ClipboardAndPrimarySelection"),
+				act.ClearSelection,
+			}),
 		},
 
 		-- Open HyperLink
