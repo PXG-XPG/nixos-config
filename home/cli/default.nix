@@ -4,6 +4,7 @@
     ./fastfetch.nix
     ./eza.nix
     # ./btop.nix
+    ./ytdlp.nix
     ./tldr.nix
     ./packages.nix
     ./git.nix
