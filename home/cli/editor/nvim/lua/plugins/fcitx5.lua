@@ -26,10 +26,26 @@
 -- Visual mode, no mode change happens, so nothing is synced and the keys are
 -- still swallowed by the input method. Switching the mode (e.g. pressing
 -- <Esc> and then "i" again) or switching the input method back to English
--- fixes it. This is the same behaviour as the community plugins
--- (im-select.nvim, fcitx5.nvim); the input method cannot report a change to
--- Neovim, and the keys that are swallowed never reach Neovim either, so
--- there is no event that could be used to detect this.
+-- fixes it.
+--
+-- This cannot be detected from Neovim:
+--   - fcitx5 has no signal for "the input method changed"; its D-Bus
+--     controller only offers the methods Activate / Deactivate /
+--     SetCurrentIM, which are calls, not notifications.
+--   - The swallowed keys never reach Neovim, so no event is emitted for them
+--     either (CmdAtom is only triggered for keys that were processed).
+-- The only event that keeps firing is SafeState, but polling it costs about
+-- 3 ms per query (a fork + exec of fcitx5-remote) and it fires roughly 60
+-- times per second while idle, which would burn a fifth of a CPU core
+-- continuously.
+--
+-- The proper solution would be an "IME inhibitor" in the terminal emulator:
+-- foot supports the escape sequence CSI ? 737769 h / l, and alacritty has a
+-- built-in ImeInhibitor::VI that disables the IME in vi mode. Neither kitty
+-- nor wezterm supports this, so it cannot be used here.
+--
+-- The community plugins (im-select.nvim, fcitx5.nvim) have the same
+-- limitation, they all listen to the same set of mode events.
 
 -- The input method used for everything that is not Insert mode.
 local im_english = "keyboard-us"
