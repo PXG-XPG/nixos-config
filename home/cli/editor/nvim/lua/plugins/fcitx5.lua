@@ -20,6 +20,16 @@
 --
 -- The names depend on the fcitx5 configuration; check them with:
 --   fcitx5-remote -n
+--
+-- Known limitation: the input method is only synced on a mode change. If the
+-- input method is switched to Chinese by hand while already in Normal or
+-- Visual mode, no mode change happens, so nothing is synced and the keys are
+-- still swallowed by the input method. Switching the mode (e.g. pressing
+-- <Esc> and then "i" again) or switching the input method back to English
+-- fixes it. This is the same behaviour as the community plugins
+-- (im-select.nvim, fcitx5.nvim); the input method cannot report a change to
+-- Neovim, and the keys that are swallowed never reach Neovim either, so
+-- there is no event that could be used to detect this.
 
 -- The input method used for everything that is not Insert mode.
 local im_english = "keyboard-us"
