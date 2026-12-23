@@ -12,21 +12,33 @@
 --   - cmdheight = 0 works better with ui2
 --
 -- A module path with the _core prefix means it is an internal API, so the
--- behaviour may change between versions (on master, cfg.pager_char and
--- cfg.msg.msg.timeout have been replaced by the "pager"/"timeout" options of
--- 'messagesopt'); keep an eye on it when upgrading.
+-- behaviour may change between versions; keep an eye on it when upgrading.
 -- To disable it, delete this file (or change enable to disable:
 -- enable({ enable = false })).
+--
+-- Nvim 0.13 moved several ui2 settings out of the Lua config and into the
+-- 'messagesopt' option:
+--   - msg.msg.timeout -> messagesopt "timeout"
+--   - msg.cmd.height  -> messagesopt "maxheight"
+--   - pager_char      -> messagesopt "pager"
+-- Passing the old keys to ui2.enable() is a hard error since 0.13.
 
 local ui2 = require("vim._core.ui2")
+
+-- 'messagesopt' requires "history" plus either "hit-enter" or "wait".
+-- With ui2 the legacy "Press ENTER" prompt is never triggered, so "wait:0"
+-- is used instead (it also keeps the message flow non-blocking).
+-- "maxheight" is the maximum height of the expanded cmdline as a percentage
+-- of 'lines' (max 100); "timeout" is how long a message stays visible, in
+-- milliseconds.
+vim.opt.messagesopt = "wait:0,history:500,progress:c,maxheight:50,timeout:4000"
 
 ui2.enable({
   enable = true,
   msg = {
     targets = "cmd",
-    cmd = { height = 0.5 },
     dialog = { height = 0.5 },
-    msg = { height = 0.5, timeout = 4000 },
+    msg = { height = 0.5 },
     pager = { height = 1 },
   },
 })
