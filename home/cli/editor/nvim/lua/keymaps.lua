@@ -12,7 +12,15 @@ map("n", "<leader>Q", "<cmd>qa<CR>", { desc = "Quit all" })
 map("n", "<C-h>", "<C-w>h")
 map("n", "<C-j>", "<C-w>j")
 map("n", "<C-k>", "<C-w>k")
-map("n", "<C-l>", "<C-w>l")
+-- <C-l> also does what Neovim's default <C-L> does: clear the search
+-- highlighting and remove the multicursors. The default mapping is
+-- overridden here, so those parts have to be done by hand.
+map("n", "<C-l>", function()
+  vim.cmd("nohlsearch")
+  vim.cmd("diffupdate")
+  vim.api.nvim_buf_clear_namespace(0, vim.api.nvim_create_namespace("nvim.multicursor"), 0, -1)
+  vim.cmd("wincmd l")
+end, { desc = "Window right (clears multicursors)" })
 
 map("n", "gl", vim.diagnostic.open_float, { desc = "Show diagnostic" })
 map("n", "[d", function() vim.diagnostic.jump({ count = -1, float = true }) end)

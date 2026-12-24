@@ -11,6 +11,9 @@ require("which-key").setup({
 })
 
 -- Human-readable group names for every <leader> prefix.
+--
+-- The add() calls are queued and processed by setup() on VimEnter, so the
+-- order of setup() and add() does not matter here.
 require("which-key").add({
   { "<leader>b", group = "Buffer" },
   { "<leader>c", group = "Code" },
@@ -27,5 +30,6 @@ require("which-key").add({
   { "<leader>t", group = "Toggle" },
   { "<leader>T", group = "Tab" },
   { "<leader>u", group = "Undo tree" },
+  { "<leader>v", group = "Multicursor" },
   { "<leader>w", group = "Window" },
 })
