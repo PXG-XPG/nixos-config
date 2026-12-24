@@ -40,9 +40,11 @@
 -- continuously.
 --
 -- The proper solution would be an "IME inhibitor" in the terminal emulator:
--- foot supports the escape sequence CSI ? 737769 h / l, and alacritty has a
--- built-in ImeInhibitor::VI that disables the IME in vi mode. Neither kitty
--- nor wezterm supports this, so it cannot be used here.
+-- the escape sequence CSI ? 737769 h / l enables and disables the IME.
+-- foot supports it, and kitty has added it for the upcoming 1.0.0 release
+-- (the private mode 737769, with 8441 as the RLogin alias). kitty 0.51.1,
+-- which is what is packaged in nixpkgs at the moment, does not support it
+-- yet, so the escape sequence cannot be used here.
 --
 -- The community plugins (im-select.nvim, fcitx5.nvim) have the same
 -- limitation, they all listen to the same set of mode events.
